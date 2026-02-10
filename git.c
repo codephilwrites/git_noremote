@@ -56,6 +56,16 @@ static void list_builtins(struct string_list *list,
 			  unsigned int include_option,
 			  unsigned int exclude_option);
 
+static int is_exam_integrity_blocked_command(const char *cmd)
+{
+	return !strcmp(cmd, "push") ||
+		!strcmp(cmd, "pull") ||
+		!strcmp(cmd, "fetch") ||
+		!strcmp(cmd, "clone") ||
+		!strcmp(cmd, "remote") ||
+		!strcmp(cmd, "submodule");
+}
+
 static void exclude_helpers_from_list(struct string_list *list)
 {
 	size_t i = 0;
@@ -838,6 +848,11 @@ static int run_argv(struct strvec *args)
 	struct string_list expanded_aliases = STRING_LIST_INIT_DUP;
 
 	while (1) {
+		if (is_exam_integrity_blocked_command(args->v[0])) {
+			puts(_("This functionality has been removed for exam integrity"));
+			exit(1);
+		}
+
 		/*
 		 * Allow deprecated commands to be overridden by aliases. This
 		 * creates a seamless path forward for people who want to keep
@@ -941,6 +956,10 @@ int cmd_main(int argc, const char **argv)
 	 * that one cannot handle it.
 	 */
 	if (skip_prefix(cmd, "git-", &cmd)) {
+		if (is_exam_integrity_blocked_command(cmd)) {
+			puts(_("This functionality has been removed for exam integrity"));
+			exit(1);
+		}
 		strvec_push(&args, cmd);
 		strvec_pushv(&args, argv + 1);
 		handle_builtin(&args);
@@ -968,6 +987,10 @@ int cmd_main(int argc, const char **argv)
 		argv[0] = "help";
 
 	cmd = argv[0];
+	if (is_exam_integrity_blocked_command(cmd)) {
+		puts(_("This functionality has been removed for exam integrity"));
+		exit(1);
+	}
 
 	/*
 	 * We use PATH to find git commands, but we prepend some higher
