@@ -848,6 +848,11 @@ static int run_argv(struct strvec *args)
 	struct string_list expanded_aliases = STRING_LIST_INIT_DUP;
 
 	while (1) {
+		if (is_exam_integrity_blocked_command(args->v[0])) {
+			puts(_("This functionality has been removed for exam integrity"));
+			exit(1);
+		}
+
 		/*
 		 * Allow deprecated commands to be overridden by aliases. This
 		 * creates a seamless path forward for people who want to keep

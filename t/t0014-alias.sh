@@ -112,4 +112,32 @@ test_expect_success 'cannot alias-shadow a sample of regular builtins' '
 	done
 '
 
+
+exam_integrity_expect_removed_message () {
+	cat >expect <<-\EOF &&
+	This functionality has been removed for exam integrity
+	EOF
+	test_cmp expect "$1"
+}
+
+test_expect_success 'restricted commands are blocked directly' '
+	for cmd in push pull fetch clone remote submodule
+	do
+		test_must_fail git "$cmd" >actual 2>err || return 1 &&
+		test_file_not_empty actual &&
+		test_must_be_empty err &&
+		exam_integrity_expect_removed_message actual || return 1
+	done
+'
+
+test_expect_success 'restricted commands are blocked after alias expansion' '
+	for cmd in push pull fetch clone remote submodule
+	do
+		test_must_fail git -c alias.exam="$cmd" exam >actual 2>err || return 1 &&
+		test_file_not_empty actual &&
+		test_must_be_empty err &&
+		exam_integrity_expect_removed_message actual || return 1
+	done
+'
+
 test_done
